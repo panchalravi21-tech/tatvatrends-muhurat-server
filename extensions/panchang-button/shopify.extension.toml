@@ -1,0 +1,6 @@
+name = "panchang-button"
+type = "theme"
+uid = "80c60fc5-4c63-f96d-7599-f563d8505459112bc016"
+[[blocks]]
+name = "Panchang Button"
+path = "blocks/app_block.liquid"

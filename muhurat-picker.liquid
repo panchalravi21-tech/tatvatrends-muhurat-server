@@ -1,0 +1,548 @@
+<div class="muhurat-picker-section" style="{% if section.settings.bg_color %}background-color: {{ section.settings.bg_color }};{% endif %} padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px 0;">
+  <div class="page-width">
+    {% if section.settings.title != blank %}
+      <h2 class="muhurat-title center" style="color: {{ section.settings.text_color }};">{{ section.settings.title }}</h2>
+    {% endif %}
+    {% if section.settings.subtitle != blank %}
+      <p class="muhurat-subtitle center" style="color: {{ section.settings.text_color }}; opacity: 0.8;">{{ section.settings.subtitle }}</p>
+    {% endif %}
+
+    <div class="muhurat-form-container">
+      <form id="muhurat-form" class="muhurat-form">
+        <div class="muhurat-input-group">
+          <label for="muhurat-date">Select Date</label>
+          <input type="date" id="muhurat-date" name="date" required 
+            min="{{ 'now' | date: '%Y-%m-%d' }}" 
+            value="{{ 'now' | date: '%Y-%m-%d' }}">
+        </div>
+
+        <div class="muhurat-input-group">
+          <label for="muhurat-city">Select City</label>
+          <select id="muhurat-city" name="city" required>
+            <option value="Ahmedabad" selected>Ahmedabad</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Surat">Surat</option>
+            <option value="Pune">Pune</option>
+            <option value="Jaipur">Jaipur</option>
+            <option value="Kolkata">Kolkata</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Hyderabad">Hyderabad</option>
+          </select>
+        </div>
+
+        <div class="muhurat-button-group">
+          <button type="submit" class="button button--primary muhurat-submit-btn">
+            <span class="btn-text">Check Timings</span>
+            <span class="btn-spinner hidden">
+              <svg aria-hidden="true" focusable="false" role="presentation" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+                <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Container -->
+    <div id="muhurat-results" class="muhurat-results hidden">
+      
+      <div class="muhurat-card auspicious-card">
+        <div class="card-header">
+          <span class="icon">✨</span>
+          <h3>Auspicious Timings</h3>
+        </div>
+        <div class="card-content" id="auspicious-content">
+          <ul class="timing-list">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </div>
+
+      <div class="muhurat-card avoid-card">
+        <div class="card-header">
+          <span class="icon">⚠️</span>
+          <h3>Avoid Timings</h3>
+        </div>
+        <div class="card-content" id="avoid-content">
+          <ul class="timing-list">
+             <!-- Populated by JS -->
+          </ul>
+        </div>
+      </div>
+
+      <div class="muhurat-card panchang-card">
+        <div class="card-header">
+          <span class="icon">📜</span>
+          <h3>Panchang Snapshot</h3>
+        </div>
+        <div class="card-content" id="panchang-content">
+          <div class="panchang-grid">
+             <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+    
+    <div id="muhurat-error" class="muhurat-error-message hidden">
+      <p>Failed to load timings. Please try again later.</p>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  .muhurat-picker-section {
+    font-family: var(--font-body-family);
+    background-color: #fcf9f5; /* Subtle cream background fitting premium spiritual brand */
+  }
+  
+  .muhurat-title {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-heading-family);
+  }
+  
+  .muhurat-subtitle {
+    margin-top: 0;
+    margin-bottom: 3rem;
+    font-size: 1.6rem;
+  }
+
+  .muhurat-form-container {
+    max-width: 800px;
+    margin: 0 auto 4rem auto;
+    background: #ffffff;
+    padding: 2.5rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  }
+
+  .muhurat-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: flex-end;
+  }
+
+  .muhurat-input-group {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .muhurat-input-group label {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #333;
+    letter-spacing: 0.5px;
+  }
+
+  .muhurat-input-group input,
+  .muhurat-input-group select {
+    padding: 1.2rem 1.5rem;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1.5rem;
+    background-color: #fafafa;
+    color: #333;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+  
+  .muhurat-input-group select {
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23333%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1.5rem top 50%;
+    background-size: 1.2rem auto;
+    padding-right: 4rem;
+  }
+
+  .muhurat-input-group input:focus,
+  .muhurat-input-group select:focus {
+    outline: none;
+    border-color: var(--color-button, #121212);
+    box-shadow: 0 0 0 1px var(--color-button, #121212);
+    background-color: #fff;
+  }
+
+  .muhurat-button-group {
+    flex: 0 0 auto;
+  }
+
+  .muhurat-submit-btn {
+    min-width: 180px;
+    height: 4.8rem;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .muhurat-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  .muhurat-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 3rem;
+    margin-top: 2rem;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+  
+  .muhurat-results.hidden {
+    display: none;
+    opacity: 0;
+  }
+  
+  .muhurat-results.loading {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .muhurat-card {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    transition: transform 0.3s ease;
+    border-top: 5px solid transparent;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .muhurat-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .auspicious-card { border-top-color: #4caf50; }
+  .avoid-card { border-top-color: #f44336; }
+  .panchang-card { border-top-color: #ff9800; }
+
+  .card-header {
+    padding: 2rem;
+    background: #fafafa;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .card-header .icon {
+    font-size: 2.2rem;
+  }
+
+  .card-header h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #121212;
+  }
+
+  .card-content {
+    padding: 2rem;
+    flex-grow: 1;
+  }
+
+  .timing-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .timing-item {
+    padding: 1.2rem 0;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .timing-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  
+  .timing-name {
+    font-weight: 600;
+    color: #444;
+    font-size: 1.5rem;
+  }
+  
+  .timing-value {
+    color: #666;
+    font-size: 1.4rem;
+    background: #f9f9f9;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+  }
+
+  .panchang-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .panchang-item {
+    background: #fafafa;
+    padding: 1.2rem;
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .panchang-label {
+    display: block;
+    font-size: 1.2rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+  }
+
+  .panchang-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #222;
+  }
+  
+  .muhurat-error-message {
+    text-align: center;
+    color: #d32f2f;
+    background: #ffebee;
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-top: 2rem;
+    font-weight: 500;
+  }
+  
+  .muhurat-error-message.hidden {
+    display: none;
+  }
+
+  /* Spinner */
+  .btn-spinner.hidden { display: none; }
+  .btn-text.hidden { display: none; }
+  .spinner {
+    animation: rotator 1.4s linear infinite;
+    width: 24px;
+    height: 24px;
+  }
+  .path {
+    stroke-dasharray: 280;
+    stroke-dashoffset: 0;
+    transform-origin: center;
+    stroke: #ffffff;
+    animation: dash 1.4s ease-in-out infinite;
+  }
+  
+  @keyframes rotator { 0% { transform: rotate(0deg); } 100% { transform: rotate(270deg); } }
+  @keyframes dash {
+    0% { stroke-dashoffset: 280; }
+    50% { stroke-dashoffset: 75; transform: rotate(135deg); }
+    100% { stroke-dashoffset: 280; transform: rotate(450deg); }
+  }
+
+  @media screen and (max-width: 768px) {
+    .muhurat-form {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.5rem;
+    }
+    
+    .muhurat-button-group {
+      margin-top: 1rem;
+    }
+    
+    .muhurat-submit-btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('muhurat-form');
+    const resultsContainer = document.getElementById('muhurat-results');
+    const errorContainer = document.getElementById('muhurat-error');
+    
+    const btnText = form.querySelector('.btn-text');
+    const btnSpinner = form.querySelector('.btn-spinner');
+    const submitBtn = form.querySelector('.muhurat-submit-btn');
+
+    const auspiciousContent = document.querySelector('#auspicious-content .timing-list');
+    const avoidContent = document.querySelector('#avoid-content .timing-list');
+    const panchangContent = document.querySelector('#panchang-content .panchang-grid');
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const date = document.getElementById('muhurat-date').value;
+      const city = document.getElementById('muhurat-city').value;
+      
+      if (!date || !city) return;
+
+      // Reset UI state
+      errorContainer.classList.add('hidden');
+      resultsContainer.classList.remove('hidden');
+      resultsContainer.classList.add('loading');
+      
+      btnText.classList.add('hidden');
+      btnSpinner.classList.remove('hidden');
+      submitBtn.disabled = true;
+
+      try {
+        // App Proxy endpoint. Note that fetch automatically attaches Shopify headers.
+        console.log("Fetching timings from proxy...");
+        const response = await fetch(`/apps/muhurat/muhurat?date=${date}&city=${encodeURIComponent(city)}`);
+        
+        console.log("Response status:", response.status);
+        
+        if (!response.ok) {
+           const errorText = await response.text();
+           console.error("Error from server:", errorText);
+           throw new Error(`Network response was not ok: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        // Render data. Expected format structure:
+        // {
+        //   auspicious: { "Abhijit Muhurat": "12:00 PM - 12:45 PM", "Amrit Kalam": "02:30 PM - 04:00 PM" },
+        //   avoid: { "Rahu Kalam": "10:30 AM - 12:00 PM", "Yamaganda": "03:00 PM - 04:30 PM" },
+        //   panchang: { "Tithi": "Amavasya", "Nakshatra": "Pushya", "Yoga": "Siddhi", "Karana": "Bava" }
+        // }
+
+        renderList(auspiciousContent, data.auspicious || data.auspicious_timings || {}, 'No auspicious timings available for this date.');
+        renderList(avoidContent, data.avoid || data.avoid_timings || data.inauspicious || {}, 'No avoid timings listed.');
+        renderGrid(panchangContent, data.panchang || data.panchang_snapshot || {});
+
+        resultsContainer.classList.remove('loading');
+        
+      } catch (error) {
+        console.error('Error fetching Muhurat data:', error);
+        resultsContainer.classList.add('hidden');
+        resultsContainer.classList.remove('loading');
+        
+        // Show detailed error
+        errorContainer.innerHTML = `<p>Failed to load timings. Error: ${error.message}. Please try again later.</p>`;
+        errorContainer.classList.remove('hidden');
+      } finally {
+        btnText.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
+    });
+
+    function renderList(container, items, emptyMessage) {
+      container.innerHTML = '';
+      
+      const entries = Object.entries(items);
+      if (entries.length === 0) {
+        container.innerHTML = `<li class="timing-item"><span style="color:#888; font-style:italic;">${emptyMessage}</span></li>`;
+        return;
+      }
+
+      entries.forEach(([name, time]) => {
+        const li = document.createElement('li');
+        li.className = 'timing-item';
+        li.innerHTML = `
+          <span class="timing-name">${name}</span>
+          <span class="timing-value">${time}</span>
+        `;
+        container.appendChild(li);
+      });
+    }
+
+    function renderGrid(container, items) {
+      container.innerHTML = '';
+      
+      const entries = Object.entries(items);
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="panchang-item" style="grid-column: 1 / -1;"><span class="panchang-label">Data not available</span></div>`;
+        return;
+      }
+
+      entries.forEach(([key, value]) => {
+        const div = document.createElement('div');
+        div.className = 'panchang-item';
+        div.innerHTML = `
+          <span class="panchang-label">${key}</span>
+          <span class="panchang-value">${value}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+    
+    // Auto-fetch if desired on initial load
+    // form.dispatchEvent(new Event('submit'));
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Muhurat Picker",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Find Your Auspicious Timing"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subheading",
+      "default": "Select your date and city to view the daily Panchang and optimal timings for your activities."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#fcf9f5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#121212"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Muhurat Picker",
+      "category": "Custom Content"
+    }
+  ]
+}
+{% endschema %}

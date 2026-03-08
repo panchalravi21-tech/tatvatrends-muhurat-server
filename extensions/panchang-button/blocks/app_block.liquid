@@ -1,0 +1,30 @@
+<button id="panchang-trigger" style="background-color: #000; color: #fff; padding: 12px 24px; cursor: pointer; border: none; border-radius: 4px; font-weight: bold;">
+  Check Panchang Timing
+</button>
+
+<div id="panchang-results" style="margin-top: 15px; font-family: sans-serif; color: #333;"></div>
+
+<script>
+  document.getElementById('panchang-trigger').addEventListener('click', function() {
+    const resultsDiv = document.getElementById('panchang-results');
+    resultsDiv.innerHTML = 'Fetching timings...';
+
+    // This fetches data through your Shopify App Proxy
+    fetch('/apps/muhurat') 
+      .then(response => response.json())
+      .then(data => {
+        resultsDiv.innerHTML = `<strong>Today's Timing:</strong> ${data.timing}`;
+      })
+      .catch(error => {
+        resultsDiv.innerHTML = 'Error fetching timings. Check terminal.';
+        console.error('Error:', error);
+      });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Panchang Button",
+  "target": "section"
+}
+{% endschema %}

@@ -1,0 +1,24 @@
+{
+    "name": "tatvatrends-panchang-app",
+    "version": "1.0.0",
+    "description": "Muhurat Picker Shopify App",
+    "main": "index.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "shopify app dev",
+        "build": "shopify app build",
+        "generate": "shopify app generate",
+        "deploy": "shopify app deploy"
+    },
+    "dependencies": {
+        "@prokerala/api-client": "^0.1.2",
+        "@shopify/shopify-api": "^11.0.0",
+        "axios": "^1.13.6",
+        "cors": "^2.8.6",
+        "dotenv": "^17.3.1",
+        "express": "^4.19.0"
+    },
+    "devDependencies": {
+        "@shopify/cli": "^3.60.0"
+    }
+}
